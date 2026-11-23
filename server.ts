@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type ErrorRequestHandler } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
@@ -8,6 +8,18 @@ dotenv.config();
 
 const app = express();
 app.use(express.json({ limit: '1mb' }));
+const handleJsonBodyError: ErrorRequestHandler = (error, _req, res, next) => {
+  if (error.type === 'entity.parse.failed') {
+    res.status(400).json({ error: 'Invalid JSON request body' });
+    return;
+  }
+  if (error.type === 'entity.too.large') {
+    res.status(413).json({ error: 'JSON request body exceeds 1 MB' });
+    return;
+  }
+  next(error);
+};
+app.use(handleJsonBodyError);
 
 const PORT = Number(process.env.PORT) || 3000;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
