@@ -31,7 +31,7 @@ let aiClient: GoogleGenAI | null = null;
 
 function getGeminiClient(): GoogleGenAI | null {
   if (!aiClient) {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
 
     if (!apiKey) {
       return null;
@@ -432,7 +432,7 @@ function containsIdentifier(source: string, value: unknown): boolean {
  * Health endpoint
  */
 app.get('/api/health', (_req, res) => {
-  const llmConfigured = Boolean(process.env.GEMINI_API_KEY);
+  const llmConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
 
   res.json({
     status: llmConfigured ? 'ok' : 'degraded',
@@ -1335,7 +1335,7 @@ async function startServer() {
 
       console.log(
         `LLM configured: ${Boolean(
-          process.env.GEMINI_API_KEY
+          process.env.GEMINI_API_KEY?.trim()
         )}`
       );
     }
