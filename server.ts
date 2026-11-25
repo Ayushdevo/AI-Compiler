@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import express, { type ErrorRequestHandler } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
@@ -188,7 +189,7 @@ function formatDuration(ms: number): string {
 }
 
 function createRunId(): string {
-  return `CMP-${Date.now().toString(36).toUpperCase()}`;
+  return `CMP-${randomUUID()}`;
 }
 
 /**
