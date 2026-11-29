@@ -91,7 +91,8 @@ export function normalizeCompilationResult(
   if (typeof json === 'string' && json.trim()) {
     try {
       const parsed = JSON.parse(json);
-      hasJson = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+      hasJson = parsed !== null && typeof parsed === 'object' &&
+        !Array.isArray(parsed) && Object.keys(parsed).length > 0;
     } catch {
       // A successful response still needs a usable JSON or IR payload.
     }

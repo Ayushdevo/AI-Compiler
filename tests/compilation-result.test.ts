@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { normalizeCompilationResult } from '../src/App';
 
 test('rejects successful responses without a compilation payload', () => {
-  for (const response of [{}, { data: {} }, { data: [] }, { data: { message: 'ok' } }, { data: { ir: {} } }, { data: { pipelineOutputJson: '  ' } }, { data: { pipelineOutputJson: '{bad' } }, { data: { pipelineOutputJson: '42' } }]) {
+  for (const response of [{}, { data: {} }, { data: [] }, { data: { message: 'ok' } }, { data: { ir: {} } }, { data: { pipelineOutputJson: '  ' } }, { data: { pipelineOutputJson: '{}' } }, { data: { pipelineOutputJson: '{bad' } }, { data: { pipelineOutputJson: '42' } }]) {
     assert.equal(normalizeCompilationResult(response), null);
   }
 });
@@ -22,12 +22,12 @@ test('does not treat string flags as successful validation', () => {
   });
   assert.equal(result?.typeSafetyChecked, false);
   assert.equal(result?.validation.valid, false);
-  assert.equal(normalizeCompilationResult({ pipelineOutputJson: '{}', typeSafetyChecked: true, validation: { valid: true } })?.validation.valid, true);
+  assert.equal(normalizeCompilationResult({ pipelineOutputJson: '{"entities":[]}', typeSafetyChecked: true, validation: { valid: true } })?.validation.valid, true);
 });
 
 test('replaces nonfinite and negative API metrics with safe values', () => {
   const result = normalizeCompilationResult({
-    pipelineOutputJson: '{}', tokensUsed: 'NaN',
+    pipelineOutputJson: '{"entities":[]}', tokensUsed: 'NaN',
     metrics: { durationMs: 'Infinity', tokensUsed: -4, llmCalls: 'invalid' },
     stageTimings: { validation: { durationMs: -20 } },
   });
