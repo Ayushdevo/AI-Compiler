@@ -159,3 +159,9 @@ MIT License
 Copyright (c) 2026
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the conditions of the MIT License.
+# Run checks
+
+After `npm ci`, use `npm run lint` for TypeScript checking and `npm test` for
+the compiler result, permissions, rendering, and simulator tests. The tests do
+not need a Gemini API key.
+
