@@ -148,11 +148,7 @@ export function normalizeCompilationResult(
       : JSON.stringify(ir, null, 2),
 
     typeSafetyChecked:
-      Boolean(
-        raw.typeSafetyChecked ??
-        raw.type_safety_checked ??
-        false
-      ),
+      (raw.typeSafetyChecked ?? raw.type_safety_checked) === true,
 
     consistencyStatus:
       raw.consistencyStatus ||
@@ -257,7 +253,7 @@ export function normalizeCompilationResult(
     },
 
     validation: {
-      valid: Boolean(validation.valid),
+      valid: validation.valid === true,
 
       errors:
         Array.isArray(validation.errors)
