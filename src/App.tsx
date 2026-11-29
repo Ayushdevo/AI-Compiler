@@ -85,18 +85,22 @@ export function normalizeCompilationResult(
   }
 
   // Do not turn an empty or unrelated success response into a fake result.
-  const json = raw.pipelineOutputJson ?? raw.pipeline_output_json;
+  let json: string | undefined;
   const ir = raw.pipelineOutput ?? raw.ir;
-  let hasJson = false;
-  if (typeof json === 'string' && json.trim()) {
+  for (const candidate of [raw.pipelineOutputJson, raw.pipeline_output_json]) {
+    if (typeof candidate !== 'string' || !candidate.trim()) continue;
     try {
-      const parsed = JSON.parse(json);
-      hasJson = parsed !== null && typeof parsed === 'object' &&
-        !Array.isArray(parsed) && Object.keys(parsed).length > 0;
+      const parsed = JSON.parse(candidate);
+      if (parsed !== null && typeof parsed === 'object' &&
+          !Array.isArray(parsed) && Object.keys(parsed).length > 0) {
+        json = candidate;
+        break;
+      }
     } catch {
       // A successful response still needs a usable JSON or IR payload.
     }
   }
+  const hasJson = json !== undefined;
   const hasIr = ir && typeof ir === 'object' && !Array.isArray(ir) && Object.keys(ir).length > 0;
   if (!hasJson && !hasIr) return null;
 
@@ -142,9 +146,7 @@ export function normalizeCompilationResult(
           ? raw.optimization_flags.filter((flag: unknown): flag is string => typeof flag === 'string')
           : [],
 
-    pipelineOutputJson: hasJson
-      ? json
-      : JSON.stringify(ir, null, 2),
+    pipelineOutputJson: json ?? JSON.stringify(ir, null, 2),
 
     typeSafetyChecked:
       (raw.typeSafetyChecked ?? raw.type_safety_checked) === true,

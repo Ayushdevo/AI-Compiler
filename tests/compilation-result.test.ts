@@ -12,6 +12,7 @@ test('accepts both backend JSON and structured IR forms', () => {
   assert.equal(normalizeCompilationResult({ data: { pipelineOutputJson: '{"entities":[]}' } })?.pipelineOutputJson, '{"entities":[]}');
   assert.deepEqual(JSON.parse(normalizeCompilationResult({ ir: { entities: [] } })!.pipelineOutputJson), { entities: [] });
   assert.deepEqual(JSON.parse(normalizeCompilationResult({ pipelineOutputJson: '{bad', ir: { entities: [] } })!.pipelineOutputJson), { entities: [] });
+  assert.equal(normalizeCompilationResult({ pipelineOutputJson: '{bad', pipeline_output_json: '{"entities":[1]}' })?.pipelineOutputJson, '{"entities":[1]}');
 });
 
 test('does not treat string flags as successful validation', () => {
