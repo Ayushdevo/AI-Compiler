@@ -144,9 +144,9 @@ export function normalizeCompilationResult(
 
     optimizationFlags:
       Array.isArray(raw.optimizationFlags)
-        ? raw.optimizationFlags
+        ? raw.optimizationFlags.filter((flag: unknown): flag is string => typeof flag === 'string')
         : Array.isArray(raw.optimization_flags)
-          ? raw.optimization_flags
+          ? raw.optimization_flags.filter((flag: unknown): flag is string => typeof flag === 'string')
           : [],
 
     pipelineOutputJson: hasJson
@@ -264,12 +264,12 @@ export function normalizeCompilationResult(
 
       errors:
         Array.isArray(validation.errors)
-          ? validation.errors
+          ? validation.errors.filter((item: unknown): item is string => typeof item === 'string')
           : [],
 
       warnings:
         Array.isArray(validation.warnings)
-          ? validation.warnings
+          ? validation.warnings.filter((item: unknown): item is string => typeof item === 'string')
           : [],
     },
 

@@ -38,3 +38,14 @@ test('replaces nonfinite and negative API metrics with safe values', () => {
   assert.equal(result?.stageTimings.validation.durationMs, 0);
   assert.equal(result?.inferenceTime, '0ms');
 });
+
+test('keeps only displayable text in model-provided lists', () => {
+  const result = normalizeCompilationResult({
+    pipelineOutputJson: '{"entities":[]}',
+    optimizationFlags: ['cache', { label: 'bad' }, null],
+    validation: { valid: false, errors: ['missing schema', { message: 'bad' }], warnings: [1, 'slow'] },
+  });
+  assert.deepEqual(result?.optimizationFlags, ['cache']);
+  assert.deepEqual(result?.validation.errors, ['missing schema']);
+  assert.deepEqual(result?.validation.warnings, ['slow']);
+});
