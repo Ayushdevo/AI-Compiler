@@ -48,6 +48,10 @@ function nonNegativeMetric(value: unknown, fallback = 0): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+function displayText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && value.trim() ? value : fallback;
+}
+
 /**
  * Convert a backend response into the structure expected
  * by CompilerScreen.
@@ -115,32 +119,20 @@ export function normalizeCompilationResult(
 
 
   const result: CompilationResult = {
-    id:
-      raw.id ||
-      raw.runId ||
-      `run_${Date.now()}`,
+    id: displayText(raw.id, displayText(raw.runId, `run_${Date.now()}`)),
 
     model:
       typeof raw.model === 'string'
         ? raw.model
         : '—',
 
-    name:
-      raw.name ||
-      'Untitled Compilation',
+    name: displayText(raw.name, 'Untitled Compilation'),
 
-    complexity:
-      raw.complexity ||
-      'UNKNOWN',
+    complexity: displayText(raw.complexity, 'UNKNOWN'),
 
-    prompt:
-      raw.prompt ||
-      '',
+    prompt: displayText(raw.prompt, ''),
 
-    architectureVersion:
-      raw.architectureVersion ||
-      raw.architecture_version ||
-      'v1',
+    architectureVersion: displayText(raw.architectureVersion, displayText(raw.architecture_version, 'v1')),
 
     optimizationFlags:
       Array.isArray(raw.optimizationFlags)
@@ -156,24 +148,16 @@ export function normalizeCompilationResult(
     typeSafetyChecked:
       (raw.typeSafetyChecked ?? raw.type_safety_checked) === true,
 
-    consistencyStatus:
-      raw.consistencyStatus ||
-      raw.consistency_status ||
-      'NOT_RUN',
+    consistencyStatus: displayText(raw.consistencyStatus, displayText(raw.consistency_status, 'NOT_RUN')),
 
-    repairLog:
-      raw.repairLog ||
-      raw.repair_log ||
-      'No repair information returned.',
+    repairLog: displayText(raw.repairLog, displayText(raw.repair_log, 'No repair information returned.')),
 
-    inferenceTime:
-      raw.inferenceTime ||
-      raw.inference_time ||
+    inferenceTime: displayText(raw.inferenceTime, displayText(raw.inference_time,
       (
         metrics.durationMs != null
           ? `${nonNegativeMetric(metrics.durationMs)}ms`
           : '—'
-      ),
+      ))),
 
     tokensUsed:
       nonNegativeMetric(
@@ -194,12 +178,9 @@ export function normalizeCompilationResult(
           0
         ),
 
-      inferenceTime:
-        metrics.inferenceTime ||
-        metrics.inference_time ||
-        raw.inferenceTime ||
-        raw.inference_time ||
-        '—',
+      inferenceTime: displayText(metrics.inferenceTime,
+        displayText(metrics.inference_time,
+          displayText(raw.inferenceTime, displayText(raw.inference_time, '—')))),
 
       tokensUsed:
         nonNegativeMetric(
@@ -273,25 +254,13 @@ export function normalizeCompilationResult(
           : [],
     },
 
-    uiSchemaCode:
-      raw.uiSchemaCode ||
-      raw.ui_schema_code ||
-      '',
+    uiSchemaCode: displayText(raw.uiSchemaCode, displayText(raw.ui_schema_code, '')),
 
-    apiSchemaCode:
-      raw.apiSchemaCode ||
-      raw.api_schema_code ||
-      '',
+    apiSchemaCode: displayText(raw.apiSchemaCode, displayText(raw.api_schema_code, '')),
 
-    dbSchemaCode:
-      raw.dbSchemaCode ||
-      raw.db_schema_code ||
-      '',
+    dbSchemaCode: displayText(raw.dbSchemaCode, displayText(raw.db_schema_code, '')),
 
-    authSchemaYaml:
-      raw.authSchemaYaml ||
-      raw.auth_schema_yaml ||
-      '',
+    authSchemaYaml: displayText(raw.authSchemaYaml, displayText(raw.auth_schema_yaml, '')),
 
     permissions:
       raw.permissions,

@@ -49,3 +49,17 @@ test('keeps only displayable text in model-provided lists', () => {
   assert.deepEqual(result?.validation.errors, ['missing schema']);
   assert.deepEqual(result?.validation.warnings, ['slow']);
 });
+
+test('falls back when model metadata is not displayable text', () => {
+  const result = normalizeCompilationResult({
+    pipelineOutputJson: '{"entities":[]}', id: { bad: true },
+    name: { bad: true }, complexity: ['bad'], prompt: { bad: true },
+    repairLog: { bad: true }, uiSchemaCode: { bad: true },
+  });
+  assert.equal(result?.name, 'Untitled Compilation');
+  assert.equal(result?.complexity, 'UNKNOWN');
+  assert.equal(result?.prompt, '');
+  assert.equal(result?.repairLog, 'No repair information returned.');
+  assert.equal(result?.uiSchemaCode, '');
+  assert.match(result?.id ?? '', /^run_\d+$/);
+});
