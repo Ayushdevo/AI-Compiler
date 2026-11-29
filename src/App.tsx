@@ -42,6 +42,12 @@ interface ApiResponse {
    HELPERS
    ============================================================ */
 
+function nonNegativeMetric(value: unknown, fallback = 0): number {
+  if (value === null || value === undefined || typeof value === 'boolean' || value === '') return fallback;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
 /**
  * Convert a backend response into the structure expected
  * by CompilerScreen.
@@ -165,12 +171,12 @@ export function normalizeCompilationResult(
       raw.inference_time ||
       (
         metrics.durationMs != null
-          ? `${metrics.durationMs}ms`
+          ? `${nonNegativeMetric(metrics.durationMs)}ms`
           : '—'
       ),
 
     tokensUsed:
-      Number(
+      nonNegativeMetric(
         raw.tokensUsed ??
         raw.tokens_used ??
         metrics.tokensUsed ??
@@ -180,7 +186,7 @@ export function normalizeCompilationResult(
 
     metrics: {
       durationMs:
-        Number(
+        nonNegativeMetric(
           metrics.durationMs ??
           metrics.duration_ms ??
           raw.durationMs ??
@@ -196,7 +202,7 @@ export function normalizeCompilationResult(
         '—',
 
       tokensUsed:
-        Number(
+        nonNegativeMetric(
           metrics.tokensUsed ??
           metrics.tokens_used ??
           raw.tokensUsed ??
@@ -205,11 +211,12 @@ export function normalizeCompilationResult(
         ),
 
       llmCalls:
-        Number(
+        nonNegativeMetric(
           metrics.llmCalls ??
           metrics.llm_calls ??
           raw.llmCalls ??
           raw.llm_calls ??
+          1,
           1
         ),
     },
@@ -217,7 +224,7 @@ export function normalizeCompilationResult(
     stageTimings: {
       intentExtraction: {
         durationMs:
-          Number(
+          nonNegativeMetric(
             stageTimings.intentExtraction?.durationMs ??
             stageTimings.intentExtraction?.duration_ms ??
             0
@@ -226,7 +233,7 @@ export function normalizeCompilationResult(
 
       systemDesign: {
         durationMs:
-          Number(
+          nonNegativeMetric(
             stageTimings.systemDesign?.durationMs ??
             stageTimings.systemDesign?.duration_ms ??
             0
@@ -235,7 +242,7 @@ export function normalizeCompilationResult(
 
       codeEmission: {
         durationMs:
-          Number(
+          nonNegativeMetric(
             stageTimings.codeEmission?.durationMs ??
             stageTimings.codeEmission?.duration_ms ??
             0
@@ -244,7 +251,7 @@ export function normalizeCompilationResult(
 
       validation: {
         durationMs:
-          Number(
+          nonNegativeMetric(
             stageTimings.validation?.durationMs ??
             stageTimings.validation?.duration_ms ??
             0

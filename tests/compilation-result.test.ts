@@ -24,3 +24,17 @@ test('does not treat string flags as successful validation', () => {
   assert.equal(result?.validation.valid, false);
   assert.equal(normalizeCompilationResult({ pipelineOutputJson: '{}', typeSafetyChecked: true, validation: { valid: true } })?.validation.valid, true);
 });
+
+test('replaces nonfinite and negative API metrics with safe values', () => {
+  const result = normalizeCompilationResult({
+    pipelineOutputJson: '{}', tokensUsed: 'NaN',
+    metrics: { durationMs: 'Infinity', tokensUsed: -4, llmCalls: 'invalid' },
+    stageTimings: { validation: { durationMs: -20 } },
+  });
+  assert.equal(result?.tokensUsed, 0);
+  assert.equal(result?.metrics.durationMs, 0);
+  assert.equal(result?.metrics.tokensUsed, 0);
+  assert.equal(result?.metrics.llmCalls, 1);
+  assert.equal(result?.stageTimings.validation.durationMs, 0);
+  assert.equal(result?.inferenceTime, '0ms');
+});
