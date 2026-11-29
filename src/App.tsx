@@ -77,7 +77,15 @@ export function normalizeCompilationResult(
   // Do not turn an empty or unrelated success response into a fake result.
   const json = raw.pipelineOutputJson ?? raw.pipeline_output_json;
   const ir = raw.pipelineOutput ?? raw.ir;
-  const hasJson = typeof json === 'string' && json.trim().length > 0;
+  let hasJson = false;
+  if (typeof json === 'string' && json.trim()) {
+    try {
+      const parsed = JSON.parse(json);
+      hasJson = parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed);
+    } catch {
+      // A successful response still needs a usable JSON or IR payload.
+    }
+  }
   const hasIr = ir && typeof ir === 'object' && !Array.isArray(ir) && Object.keys(ir).length > 0;
   if (!hasJson && !hasIr) return null;
 
@@ -135,18 +143,9 @@ export function normalizeCompilationResult(
           ? raw.optimization_flags
           : [],
 
-    pipelineOutputJson:
-      typeof raw.pipelineOutputJson === 'string'
-        ? raw.pipelineOutputJson
-        : typeof raw.pipeline_output_json === 'string'
-          ? raw.pipeline_output_json
-          : JSON.stringify(
-              raw.pipelineOutput ||
-              raw.ir ||
-              {},
-              null,
-              2
-            ),
+    pipelineOutputJson: hasJson
+      ? json
+      : JSON.stringify(ir, null, 2),
 
     typeSafetyChecked:
       Boolean(
