@@ -1,167 +1,56 @@
-# DashboardView
+# AI Compiler
 
-A modern React dashboard component that displays data in a responsive grid layout using reusable card components. Built with React, Tailwind CSS, and the Compiler UI framework.
+AI Compiler is an experimental React and Express application that uses Gemini to turn a natural-language requirement into an intermediate application design and generated UI, API, database and authorization artifacts.
 
-## Features
+## Requirements
 
-- Dynamic card rendering from data arrays
-- Clean grid-based dashboard layout
-- Glassmorphism card styling
-- Reusable and scalable architecture
-- Tailwind CSS integration
-- Compiler v2.1 compatible
-- Runtime-ready implementation
+- Node.js and npm
+- A Gemini API key for generation
+- A model available to your Gemini account
 
-## Component
-
-```jsx
-import React from 'react';
-import { Card } from '@compiler/ui';
-
-export default function DashboardView() {
-  return (
-    <div className="grid grid-cols-3 gap-4">
-      {data.map((item) => (
-        <Card variant="glass" key={item.id}>
-          <h3>{item.title}</h3>
-          <p>{item.description}</p>
-        </Card>
-      ))}
-    </div>
-  );
-}
-```
-
-## Installation
+## Run locally
 
 ```bash
-npm install react @compiler/ui
+git clone https://github.com/Ayushdevo/AI-Compiler.git
+cd AI-Compiler
+npm ci
+cp .env.example .env
 ```
 
-or
+Set `GEMINI_API_KEY` in `.env` and, if necessary, set `GEMINI_MODEL` to a model available to your account. Never commit your API key.
 
 ```bash
-yarn add react @compiler/ui
+npm run dev
 ```
 
-## Data Structure
+Open the local address printed by the server. The default port is 3000 and can be changed with `PORT`.
 
-The component expects a data array in the following format:
+## Checks and production build
 
-```javascript
-const data = [
-  {
-    id: 1,
-    title: "Analytics",
-    description: "View platform analytics and insights."
-  },
-  {
-    id: 2,
-    title: "Users",
-    description: "Manage registered users."
-  },
-  {
-    id: 3,
-    title: "Reports",
-    description: "Generate and export reports."
-  }
-];
+```bash
+npm run lint
+npm test
+npm run build
+npm start
 ```
 
-## Usage
+The tests do not require a Gemini API key. The production build bundles the server and frontend.
 
-```jsx
-import DashboardView from './DashboardView';
+## API
 
-function App() {
-  return (
-    <div>
-      <DashboardView />
-    </div>
-  );
-}
+- `GET /api/health` reports configuration status and the configured model.
+- `POST /api/generate` accepts JSON containing a `prompt` string of at least 10 characters. Generation requires a configured Gemini API key.
 
-export default App;
+Example:
+
+```bash
+curl -X POST http://localhost:3000/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Create a task management application with users and projects"}'
 ```
 
-## Layout
+## Scope and limitations
 
-The dashboard uses Tailwind CSS grid utilities:
+Generation depends on the configured external model and may fail because of invalid credentials, model availability, quota or network errors. The server performs structural and cross-layer checks; these checks do not compile or execute the generated code and do not prove that it is correct or secure. Review and test generated artifacts before use.
 
-- `grid` – Enables CSS Grid
-- `grid-cols-3` – Creates a three-column layout
-- `gap-4` – Adds spacing between cards
-
-Responsive version:
-
-```jsx
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-```
-
-## Customization
-
-### Change Number of Columns
-
-```jsx
-<div className="grid grid-cols-4 gap-4">
-```
-
-### Add Actions to Cards
-
-```jsx
-<Card variant="glass">
-  <h3>{item.title}</h3>
-  <p>{item.description}</p>
-  <button>View Details</button>
-</Card>
-```
-
-### Additional Card Content
-
-```jsx
-<Card variant="glass">
-  <h3>{item.title}</h3>
-  <p>{item.description}</p>
-  <span>{item.status}</span>
-</Card>
-```
-
-## Project Structure
-
-```
-src/
-├── components/
-│   └── DashboardView.jsx
-├── data/
-│   └── dashboardData.js
-├── App.jsx
-└── main.jsx
-```
-
-## Performance Recommendations
-
-- Use unique keys for mapped items.
-- Memoize large datasets when appropriate.
-- Implement pagination or virtualization for large dashboards.
-- Lazy-load heavy dashboard widgets.
-
-## Runtime Information
-
-- Compiler Version: v2.1
-- Runtime Status: CORE RUNTIME READY
-- Error Detection: Disabled
-- Execution Mode: Compiled Structures
-
-## License
-
-MIT License
-
-Copyright (c) 2026
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the conditions of the MIT License.
-# Run checks
-
-After `npm ci`, use `npm run lint` for TypeScript checking and `npm test` for
-the compiler result, permissions, rendering, and simulator tests. The tests do
-not need a Gemini API key.
-
+The application uses React, TypeScript, Vite, Express and the Google Gen AI SDK.
