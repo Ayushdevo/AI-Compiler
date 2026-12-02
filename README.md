@@ -54,3 +54,11 @@ curl -X POST http://localhost:3000/api/generate \
 Generation depends on the configured external model and may fail because of invalid credentials, model availability, quota or network errors. The server performs structural and cross-layer checks; these checks do not compile or execute the generated code and do not prove that it is correct or secure. Review and test generated artifacts before use.
 
 The application uses React, TypeScript, Vite, Express and the Google Gen AI SDK.
+
+## License
+
+MIT License
+
+Copyright (c) 2026
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the conditions of the MIT License.
