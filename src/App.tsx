@@ -133,10 +133,7 @@ export function normalizeCompilationResult(
   const result: CompilationResult = {
     id: displayText(raw.id, displayText(raw.runId, `run_${Date.now()}`)),
 
-    model:
-      typeof raw.model === 'string'
-        ? raw.model
-        : '—',
+    model: displayText(raw.model, '—'),
 
     name: displayText(raw.name, 'Untitled Compilation'),
 

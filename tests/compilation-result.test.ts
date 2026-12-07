@@ -99,3 +99,7 @@ test('snake-case pipeline timing fields retain their measurements', () => {
   }});
   assert.deepEqual(Object.values(result!.stageTimings).map(stage => stage.durationMs), [21, 33, 45, 6]);
 });
+
+test('blank model identifiers use the unavailable marker', () => {
+  assert.equal(normalizeCompilationResult({ir: {version: 1}, model: '   '})?.model, '—');
+});
