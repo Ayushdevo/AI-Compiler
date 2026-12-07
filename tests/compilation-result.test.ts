@@ -91,3 +91,11 @@ test('compiler and metrics views agree on durations across API spellings', () =>
     assert.equal(result?.metrics.durationMs, 84);
   }
 });
+
+test('snake-case pipeline timing fields retain their measurements', () => {
+  const result = normalizeCompilationResult({ir: {version: 1}, stage_timings: {
+    intent_extraction: {duration_ms: 21}, system_design: {duration_ms: 33},
+    code_emission: {duration_ms: 45}, validation: {duration_ms: 6},
+  }});
+  assert.deepEqual(Object.values(result!.stageTimings).map(stage => stage.durationMs), [21, 33, 45, 6]);
+});

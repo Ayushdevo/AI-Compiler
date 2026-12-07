@@ -119,7 +119,7 @@ export function normalizeCompilationResult(
       duration == null ? '—' : `${nonNegativeMetric(duration)}ms`))));
 
   const stageTimings =
-    raw.stageTimings || {};
+    raw.stageTimings ?? raw.stage_timings ?? {};
 
 
   const validation =
@@ -203,6 +203,7 @@ export function normalizeCompilationResult(
           nonNegativeMetric(
             stageTimings.intentExtraction?.durationMs ??
             stageTimings.intentExtraction?.duration_ms ??
+            stageTimings.intent_extraction?.duration_ms ??
             0
           ),
       },
@@ -212,6 +213,7 @@ export function normalizeCompilationResult(
           nonNegativeMetric(
             stageTimings.systemDesign?.durationMs ??
             stageTimings.systemDesign?.duration_ms ??
+            stageTimings.system_design?.duration_ms ??
             0
           ),
       },
@@ -221,6 +223,7 @@ export function normalizeCompilationResult(
           nonNegativeMetric(
             stageTimings.codeEmission?.durationMs ??
             stageTimings.codeEmission?.duration_ms ??
+            stageTimings.code_emission?.duration_ms ??
             0
           ),
       },
