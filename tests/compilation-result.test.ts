@@ -78,3 +78,7 @@ test('invalid pipeline output does not shadow the valid IR alias', () => {
     assert.deepEqual(JSON.parse(result!.pipelineOutputJson), {entities: ['book']});
   }
 });
+
+test('an explicit failed response cannot populate a completed run', () => {
+  assert.equal(normalizeCompilationResult({success: false, data: {ir: {entities: []}}}), null);
+});

@@ -74,6 +74,8 @@ export function normalizeCompilationResult(
   response: ApiResponse
 ): CompilationResult | null {
 
+  if (response?.success === false) return null;
+
   const raw =
     response?.data &&
     typeof response.data === 'object'
