@@ -21,3 +21,8 @@ test('generated schema code is also rendered as text', () => {
   assert.ok(!html.includes('<img src=x'));
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
 });
+
+test('code line numbers stay out of the accessible artifact text', () => {
+  const html = renderToStaticMarkup(<JsonLines text={'one\ntwo'} />);
+  assert.equal((html.match(/aria-hidden="true"/g) ?? []).length, 2);
+});
