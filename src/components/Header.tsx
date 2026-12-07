@@ -1,5 +1,5 @@
 import React from 'react';
-import { Cpu, Radio, Shield, Sparkles } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import { Screen } from '../types';
 
 interface HeaderProps {
@@ -45,10 +45,7 @@ export default function Header({ currentScreen, isCompiling, statusText }: Heade
           </span>
         </div>
 
-        {/* Action Button: Radio with radar ping */}
-        <button className="relative text-[#c0c1ff] hover:bg-[#122131] border border-[#1c2b3c] hover:border-[#8083ff]/40 p-2 rounded-xl transition-all duration-200 active:scale-95 cursor-pointer">
-          <Radio className="h-4 w-4" />
-        </button>
+
       </div>
     </header>
   );
