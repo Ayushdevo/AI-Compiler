@@ -82,3 +82,12 @@ test('invalid pipeline output does not shadow the valid IR alias', () => {
 test('an explicit failed response cannot populate a completed run', () => {
   assert.equal(normalizeCompilationResult({success: false, data: {ir: {entities: []}}}), null);
 });
+
+test('compiler and metrics views agree on durations across API spellings', () => {
+  for (const fields of [{metrics: {duration_ms: 84}}, {durationMs: 84}]) {
+    const result = normalizeCompilationResult({ir: {version: 1}, ...fields});
+    assert.equal(result?.inferenceTime, '84ms');
+    assert.equal(result?.metrics.inferenceTime, '84ms');
+    assert.equal(result?.metrics.durationMs, 84);
+  }
+});

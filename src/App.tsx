@@ -113,6 +113,10 @@ export function normalizeCompilationResult(
    */
 
   const metrics = raw.metrics || {};
+  const duration = metrics.durationMs ?? metrics.duration_ms ?? raw.durationMs ?? raw.duration_ms;
+  const durationText = displayText(raw.inferenceTime, displayText(raw.inference_time,
+    displayText(metrics.inferenceTime, displayText(metrics.inference_time,
+      duration == null ? '—' : `${nonNegativeMetric(duration)}ms`))));
 
   const stageTimings =
     raw.stageTimings || {};
@@ -158,12 +162,7 @@ export function normalizeCompilationResult(
 
     repairLog: displayText(raw.repairLog, displayText(raw.repair_log, 'No repair information returned.')),
 
-    inferenceTime: displayText(raw.inferenceTime, displayText(raw.inference_time,
-      (
-        metrics.durationMs != null
-          ? `${nonNegativeMetric(metrics.durationMs)}ms`
-          : '—'
-      ))),
+    inferenceTime: durationText,
 
     tokensUsed:
       nonNegativeMetric(
@@ -175,18 +174,8 @@ export function normalizeCompilationResult(
       ),
 
     metrics: {
-      durationMs:
-        nonNegativeMetric(
-          metrics.durationMs ??
-          metrics.duration_ms ??
-          raw.durationMs ??
-          raw.duration_ms ??
-          0
-        ),
-
-      inferenceTime: displayText(metrics.inferenceTime,
-        displayText(metrics.inference_time,
-          displayText(raw.inferenceTime, displayText(raw.inference_time, '—')))),
+      durationMs: nonNegativeMetric(duration),
+      inferenceTime: durationText,
 
       tokensUsed:
         nonNegativeMetric(
