@@ -71,3 +71,10 @@ test('structured values and whitespace cannot masquerade as call counts', () => 
     assert.equal(result?.metrics.llmCalls, 1);
   }
 });
+
+test('invalid pipeline output does not shadow the valid IR alias', () => {
+  for (const pipelineOutput of ['', [], {}]) {
+    const result = normalizeCompilationResult({pipelineOutput, ir: {entities: ['book']}});
+    assert.deepEqual(JSON.parse(result!.pipelineOutputJson), {entities: ['book']});
+  }
+});

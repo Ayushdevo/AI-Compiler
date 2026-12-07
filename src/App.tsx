@@ -86,7 +86,9 @@ export function normalizeCompilationResult(
 
   // Do not turn an empty or unrelated success response into a fake result.
   let json: string | undefined;
-  const ir = raw.pipelineOutput ?? raw.ir;
+  const ir = [raw.pipelineOutput, raw.ir].find(value =>
+    value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0
+  );
   for (const candidate of [raw.pipelineOutputJson, raw.pipeline_output_json]) {
     if (typeof candidate !== 'string' || !candidate.trim()) continue;
     try {
@@ -101,8 +103,7 @@ export function normalizeCompilationResult(
     }
   }
   const hasJson = json !== undefined;
-  const hasIr = ir && typeof ir === 'object' && !Array.isArray(ir) && Object.keys(ir).length > 0;
-  if (!hasJson && !hasIr) return null;
+  if (!hasJson && !ir) return null;
 
   /*
    * Some backend versions may return metrics in slightly
