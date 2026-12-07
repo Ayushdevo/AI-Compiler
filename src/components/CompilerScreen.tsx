@@ -438,6 +438,8 @@ export default function CompilerScreen({
               <button
                 key={id}
                 type="button"
+                disabled={isCompiling}
+                aria-pressed={selectedTemplate.id === id}
                 onClick={() =>
                   selectTemplate(id)
                 }
