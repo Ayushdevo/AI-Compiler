@@ -64,3 +64,10 @@ test('falls back when model metadata is not displayable text', () => {
   assert.equal(result?.uiSchemaCode, '');
   assert.match(result?.id ?? '', /^run_\d+$/);
 });
+
+test('structured values and whitespace cannot masquerade as call counts', () => {
+  for (const llmCalls of [[9], [], {}, '  ']) {
+    const result = normalizeCompilationResult({ir: {entities: []}, metrics: {llmCalls}});
+    assert.equal(result?.metrics.llmCalls, 1);
+  }
+});
