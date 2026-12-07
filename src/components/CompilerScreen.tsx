@@ -301,8 +301,8 @@ export default function CompilerScreen({
 
               <div className="flex-1 flex flex-col">
 
-                <label className="block font-label-caps text-[10px] text-[#908fa0] mb-3 tracking-widest font-black">
-                  INPUT REQUIREMENT
+                <label htmlFor="compiler-prompt" className="block font-label-caps text-[10px] text-[#908fa0] mb-3 tracking-widest font-black">
+                  INPUT REQUIREMENT <span id="prompt-length">(at least 10 characters)</span>
                 </label>
 
                 <div className="flex-1 min-h-[160px] bg-[#020b14]/80 rounded-xl border border-[#152538] flex overflow-hidden">
@@ -320,6 +320,8 @@ export default function CompilerScreen({
                   </div>
 
                   <textarea
+                    id="compiler-prompt"
+                    aria-describedby="prompt-length"
                     className="flex-grow bg-transparent text-sm font-mono text-[#d4e4fa] p-4 resize-none focus:outline-none leading-relaxed placeholder-slate-700 h-40"
                     value={promptInput}
                     onChange={(event) =>
