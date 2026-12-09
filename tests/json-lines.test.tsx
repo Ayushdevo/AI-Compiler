@@ -26,3 +26,9 @@ test('code line numbers stay out of the accessible artifact text', () => {
   const html = renderToStaticMarkup(<JsonLines text={'one\ntwo'} />);
   assert.equal((html.match(/aria-hidden="true"/g) ?? []).length, 2);
 });
+
+test('renders CRLF and CR JSON line breaks without stray carriage returns', () => {
+  const html = renderToStaticMarkup(<JsonLines text={'{\r\n  "name": 1\r}'} />);
+  assert.equal((html.match(/aria-hidden="true"/g) ?? []).length, 3);
+  assert.equal(html.includes('\r'), false);
+});
