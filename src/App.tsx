@@ -44,6 +44,7 @@ interface ApiResponse {
 
 function nonNegativeMetric(value: unknown, fallback = 0): number {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return fallback;
+  if (typeof value === 'string' && !/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value.trim())) return fallback;
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }

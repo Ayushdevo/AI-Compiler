@@ -103,3 +103,10 @@ test('snake-case pipeline timing fields retain their measurements', () => {
 test('blank model identifiers use the unavailable marker', () => {
   assert.equal(normalizeCompilationResult({ir: {version: 1}, model: '   '})?.model, '—');
 });
+
+test('API metrics only accept decimal numeric strings', () => {
+  for (const llmCalls of ['0x10', '0b10', '0o11']) {
+    assert.equal(normalizeCompilationResult({ir: {version: 1}, metrics: {llmCalls}})?.metrics.llmCalls, 1);
+  }
+  assert.equal(normalizeCompilationResult({ir: {version: 1}, durationMs: ' 1.25e2 '})?.metrics.durationMs, 125);
+});
