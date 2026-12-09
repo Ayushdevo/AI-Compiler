@@ -110,3 +110,8 @@ test('API metrics only accept decimal numeric strings', () => {
   }
   assert.equal(normalizeCompilationResult({ir: {version: 1}, durationMs: ' 1.25e2 '})?.metrics.durationMs, 125);
 });
+
+test('omits empty optimization flags', () => {
+  const result = normalizeCompilationResult({ir: {version: 1}, optimizationFlags: ['', '  ', 'cache']});
+  assert.deepEqual(result?.optimizationFlags, ['cache']);
+});

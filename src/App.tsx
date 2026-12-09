@@ -49,8 +49,12 @@ function nonNegativeMetric(value: unknown, fallback = 0): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+function hasDisplayText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 function displayText(value: unknown, fallback: string): string {
-  return typeof value === 'string' && value.trim() ? value : fallback;
+  return hasDisplayText(value) ? value : fallback;
 }
 
 /**
@@ -146,9 +150,9 @@ export function normalizeCompilationResult(
 
     optimizationFlags:
       Array.isArray(raw.optimizationFlags)
-        ? raw.optimizationFlags.filter((flag: unknown): flag is string => typeof flag === 'string')
+        ? raw.optimizationFlags.filter(hasDisplayText)
         : Array.isArray(raw.optimization_flags)
-          ? raw.optimization_flags.filter((flag: unknown): flag is string => typeof flag === 'string')
+          ? raw.optimization_flags.filter(hasDisplayText)
           : [],
 
     pipelineOutputJson: json ?? JSON.stringify(ir, null, 2),
@@ -241,12 +245,12 @@ export function normalizeCompilationResult(
 
       errors:
         Array.isArray(validation.errors)
-          ? validation.errors.filter((item: unknown): item is string => typeof item === 'string')
+          ? validation.errors.filter(hasDisplayText)
           : [],
 
       warnings:
         Array.isArray(validation.warnings)
-          ? validation.warnings.filter((item: unknown): item is string => typeof item === 'string')
+          ? validation.warnings.filter(hasDisplayText)
           : [],
     },
 
