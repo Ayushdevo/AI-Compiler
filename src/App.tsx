@@ -49,6 +49,11 @@ function nonNegativeMetric(value: unknown, fallback = 0): number {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
+function metricCount(value: unknown, fallback = 0): number {
+  const parsed = nonNegativeMetric(value, fallback);
+  return Number.isSafeInteger(parsed) ? parsed : fallback;
+}
+
 function hasDisplayText(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
 }
@@ -123,6 +128,7 @@ export function normalizeCompilationResult(
     displayText(metrics.inferenceTime, displayText(metrics.inference_time,
       duration == null ? '—' : `${nonNegativeMetric(duration)}ms`))));
 
+  const tokens = metricCount(metrics.tokensUsed ?? metrics.tokens_used ?? raw.tokensUsed ?? raw.tokens_used);
   const stageTimings =
     raw.stageTimings ?? raw.stage_timings ?? {};
 
@@ -166,37 +172,13 @@ export function normalizeCompilationResult(
 
     inferenceTime: durationText,
 
-    tokensUsed:
-      nonNegativeMetric(
-        raw.tokensUsed ??
-        raw.tokens_used ??
-        metrics.tokensUsed ??
-        metrics.tokens_used ??
-        0
-      ),
+    tokensUsed: tokens,
 
     metrics: {
       durationMs: nonNegativeMetric(duration),
       inferenceTime: durationText,
-
-      tokensUsed:
-        nonNegativeMetric(
-          metrics.tokensUsed ??
-          metrics.tokens_used ??
-          raw.tokensUsed ??
-          raw.tokens_used ??
-          0
-        ),
-
-      llmCalls:
-        nonNegativeMetric(
-          metrics.llmCalls ??
-          metrics.llm_calls ??
-          raw.llmCalls ??
-          raw.llm_calls ??
-          1,
-          1
-        ),
+      tokensUsed: tokens,
+      llmCalls: metricCount(metrics.llmCalls ?? metrics.llm_calls ?? raw.llmCalls ?? raw.llm_calls, 1),
     },
 
     stageTimings: {

@@ -115,3 +115,12 @@ test('omits empty optimization flags', () => {
   const result = normalizeCompilationResult({ir: {version: 1}, optimizationFlags: ['', '  ', 'cache']});
   assert.deepEqual(result?.optimizationFlags, ['cache']);
 });
+
+test('token counts are consistent across screens and must be whole safe integers', () => {
+  const result = normalizeCompilationResult({ir: {version: 1}, tokensUsed: 22,
+    metrics: {tokensUsed: 33, llmCalls: 1.5}});
+  assert.equal(result?.tokensUsed, 33);
+  assert.equal(result?.metrics.tokensUsed, 33);
+  assert.equal(result?.metrics.llmCalls, 1);
+  assert.equal(normalizeCompilationResult({ir: {version: 1}, tokensUsed: 1e20})?.tokensUsed, 0);
+});
