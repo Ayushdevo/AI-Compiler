@@ -124,3 +124,11 @@ test('token counts are consistent across screens and must be whole safe integers
   assert.equal(result?.metrics.llmCalls, 1);
   assert.equal(normalizeCompilationResult({ir: {version: 1}, tokensUsed: 1e20})?.tokensUsed, 0);
 });
+
+test('compiler accepts mixed casing within a stage measurement', () => {
+  const result = normalizeCompilationResult({ir: {version: 1}, stage_timings: {
+    intent_extraction: {durationMs: 21}, system_design: {durationMs: 33},
+    code_emission: {durationMs: 45}, validation: {durationMs: 6},
+  }});
+  assert.deepEqual(Object.values(result!.stageTimings).map(stage => stage.durationMs), [21, 33, 45, 6]);
+});

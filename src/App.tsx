@@ -80,6 +80,12 @@ function displayText(value: unknown, fallback: string): string {
  *   pipelineOutputJson: "..."
  * }
  */
+export function measuredStage(stage: unknown): number {
+  if (!stage || typeof stage !== 'object') return 0;
+  const timing = stage as Record<string, unknown>;
+  return nonNegativeMetric(timing.durationMs ?? timing.duration_ms);
+}
+
 export function normalizeCompilationResult(
   response: ApiResponse
 ): CompilationResult | null {
@@ -182,44 +188,10 @@ export function normalizeCompilationResult(
     },
 
     stageTimings: {
-      intentExtraction: {
-        durationMs:
-          nonNegativeMetric(
-            stageTimings.intentExtraction?.durationMs ??
-            stageTimings.intentExtraction?.duration_ms ??
-            stageTimings.intent_extraction?.duration_ms ??
-            0
-          ),
-      },
-
-      systemDesign: {
-        durationMs:
-          nonNegativeMetric(
-            stageTimings.systemDesign?.durationMs ??
-            stageTimings.systemDesign?.duration_ms ??
-            stageTimings.system_design?.duration_ms ??
-            0
-          ),
-      },
-
-      codeEmission: {
-        durationMs:
-          nonNegativeMetric(
-            stageTimings.codeEmission?.durationMs ??
-            stageTimings.codeEmission?.duration_ms ??
-            stageTimings.code_emission?.duration_ms ??
-            0
-          ),
-      },
-
-      validation: {
-        durationMs:
-          nonNegativeMetric(
-            stageTimings.validation?.durationMs ??
-            stageTimings.validation?.duration_ms ??
-            0
-          ),
-      },
+      intentExtraction: {durationMs: measuredStage(stageTimings.intentExtraction ?? stageTimings.intent_extraction)},
+      systemDesign: {durationMs: measuredStage(stageTimings.systemDesign ?? stageTimings.system_design)},
+      codeEmission: {durationMs: measuredStage(stageTimings.codeEmission ?? stageTimings.code_emission)},
+      validation: {durationMs: measuredStage(stageTimings.validation)},
     },
 
     validation: {
