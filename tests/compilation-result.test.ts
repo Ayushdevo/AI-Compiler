@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizeCompilationResult } from '../src/App';
+import { compilerErrorMessage, normalizeCompilationResult } from '../src/App';
 
 test('rejects successful responses without a compilation payload', () => {
   for (const response of [{}, { data: {} }, { data: [] }, { data: { message: 'ok' } }, { data: { ir: {} } }, { data: { pipelineOutputJson: '  ' } }, { data: { pipelineOutputJson: '{}' } }, { data: { pipelineOutputJson: '{bad' } }, { data: { pipelineOutputJson: '42' } }]) {
@@ -131,4 +131,11 @@ test('compiler accepts mixed casing within a stage measurement', () => {
     code_emission: {durationMs: 45}, validation: {durationMs: 6},
   }});
   assert.deepEqual(Object.values(result!.stageTimings).map(stage => stage.durationMs), [21, 33, 45, 6]);
+});
+
+test('compiler errors keep readable server text and fall back safely for JSON null', () => {
+  assert.equal(compilerErrorMessage(null, 502), 'Compiler request failed with HTTP 502.');
+  assert.equal(compilerErrorMessage({error: {}, message: ' Service unavailable '}, 503), 'Service unavailable');
+  assert.equal(compilerErrorMessage({success: false, error: 'No capacity'}), 'No capacity');
+  assert.equal(compilerErrorMessage({error: []}), 'Compiler returned no usable compilation result.');
 });

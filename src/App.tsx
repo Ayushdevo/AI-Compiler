@@ -80,7 +80,18 @@ function displayText(value: unknown, fallback: string): string {
  *   pipelineOutputJson: "..."
  * }
  */
-export function measuredStage(stage: unknown): number {
+export function compilerErrorMessage(payload: unknown, status?: number): string {
+  if (payload && typeof payload === 'object') {
+    const {error, message} = payload as Record<string, unknown>;
+    if (hasDisplayText(error)) return error.trim();
+    if (hasDisplayText(message)) return message.trim();
+  }
+  return status === undefined
+    ? 'Compiler returned no usable compilation result.'
+    : `Compiler request failed with HTTP ${status}.`;
+}
+
+function measuredStage(stage: unknown): number {
   if (!stage || typeof stage !== 'object') return 0;
   const timing = stage as Record<string, unknown>;
   return nonNegativeMetric(timing.durationMs ?? timing.duration_ms);
@@ -402,9 +413,7 @@ export default function App() {
       if (!response.ok) {
 
         throw new Error(
-          json.error ||
-          json.message ||
-          `Compiler request failed with HTTP ${response.status}.`
+          compilerErrorMessage(json, response.status)
         );
 
       }
@@ -421,7 +430,7 @@ export default function App() {
       if (!result) {
 
         throw new Error(
-          'Compiler returned no usable compilation result.'
+          compilerErrorMessage(json)
         );
 
       }
