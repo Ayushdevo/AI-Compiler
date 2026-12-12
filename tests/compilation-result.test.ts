@@ -139,3 +139,12 @@ test('compiler errors keep readable server text and fall back safely for JSON nu
   assert.equal(compilerErrorMessage({success: false, error: 'No capacity'}), 'No capacity');
   assert.equal(compilerErrorMessage({error: []}), 'Compiler returned no usable compilation result.');
 });
+
+test('a success flag cannot hide validation errors', () => {
+  const result = normalizeCompilationResult({ir: {version: 1},
+    validation: {valid: true, errors: ['missing entity'], warnings: ['review index']}});
+  assert.equal(result?.validation.valid, false);
+  assert.deepEqual(result?.validation.errors, ['missing entity']);
+  assert.equal(normalizeCompilationResult({ir: {version: 1},
+    validation: {valid: true, warnings: ['review index']}})?.validation.valid, true);
+});

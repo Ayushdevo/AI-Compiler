@@ -158,6 +158,7 @@ export function normalizeCompilationResult(
     };
 
 
+  const validationErrors = Array.isArray(validation.errors) ? validation.errors.filter(hasDisplayText) : [];
   const result: CompilationResult = {
     id: displayText(raw.id, displayText(raw.runId, `run_${Date.now()}`)),
 
@@ -206,12 +207,9 @@ export function normalizeCompilationResult(
     },
 
     validation: {
-      valid: validation.valid === true,
+      valid: validation.valid === true && validationErrors.length === 0,
 
-      errors:
-        Array.isArray(validation.errors)
-          ? validation.errors.filter(hasDisplayText)
-          : [],
+      errors: validationErrors,
 
       warnings:
         Array.isArray(validation.warnings)
