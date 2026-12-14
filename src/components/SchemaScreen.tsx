@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { simulationLog } from '../simulation';
+import CopyArtifactButton from './CopyArtifactButton';
 import { 
-  Check, 
-  Copy,
   Info, 
   Rocket, 
   Download, 
@@ -29,8 +28,6 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
   const [activeSchemaTab, setActiveSchemaTab] = useState<'ui' | 'api' | 'db' | 'auth'>('ui');
   const [selectedRole, setSelectedRole] = useState<'admin' | 'member' | 'guest'>('admin');
   const [repairToast, setRepairToast] = useState(false);
-  const [copiedCodeFlag, setCopiedCodeFlag] = useState(false);
-  const [copiedConfigFlag, setCopiedConfigFlag] = useState(false);
 
   const [sandboxLogs, setSandboxLogs] = useState<string[]>([
     'Simulation examples only. No runtime checks have been performed.',
@@ -63,12 +60,6 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
     }
   };
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(getActiveCode());
-    setCopiedCodeFlag(true);
-    setTimeout(() => setCopiedCodeFlag(false), 2000);
-  };
-
   const handlePushToRuntime = () => {
     setRepairToast(true);
     setTimeout(() => setRepairToast(false), 3000);
@@ -90,17 +81,6 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
       URL.revokeObjectURL(url);
     } catch (e) {
       console.error('Failed to export configuration:', e);
-    }
-  };
-
-  const handleCopyConfig = () => {
-    try {
-      const dataStr = JSON.stringify(selectedTemplate, null, 2);
-      navigator.clipboard.writeText(dataStr);
-      setCopiedConfigFlag(true);
-      setTimeout(() => setCopiedConfigFlag(false), 2000);
-    } catch (e) {
-      console.error('Failed to copy configuration to clipboard:', e);
     }
   };
 
@@ -206,17 +186,10 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
               {/* Fake IDE Header Bar */}
               <div className="bg-[#071321] px-5 py-2.5 flex justify-between items-center border-b border-[#1c2b3c] select-none">
                 <span className="font-mono text-xs text-[#c0c1ff]">{getCodeFilename()}</span>
-                <button 
-                  onClick={handleCopyCode}
-                  className="font-sans text-xs text-[#908fa0] hover:text-white flex items-center gap-1.5 px-3 py-1 bg-[#122131] border border-[#1e2d3d] hover:border-[#8083ff]/30 rounded-lg transition-all cursor-pointer"
-                >
-                  {copiedCodeFlag ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400 animate-scale-up" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                  {copiedCodeFlag ? 'Copied!' : 'Copy Code'}
-                </button>
+                <CopyArtifactButton
+                  text={getActiveCode()} label="Copy code" fallback="Select the code to copy it manually."
+                  className="font-sans text-xs text-[#908fa0] hover:text-white flex items-center gap-1.5 px-3 py-1 bg-[#122131] border border-[#1e2d3d] rounded-lg disabled:opacity-50"
+                />
               </div>
 
               {/* High-Fidelity Styled view pane */}
@@ -478,22 +451,10 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
                   <Download className="h-3.5 w-3.5 text-[#8083ff]" />
                   DOWNLOAD
                 </button>
-                <button 
-                  onClick={handleCopyConfig}
-                  className="bg-transparent border border-[#1e2d3d] hover:border-[#8083ff]/40 text-[#c7c4d7] hover:text-white font-label-caps text-[9px] font-bold tracking-wider py-2.5 rounded-xl hover:bg-[#122131]/30 transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                >
-                  {copiedConfigFlag ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      COPIED!
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-[#8083ff]" />
-                      COPY CONFIG
-                    </>
-                  )}
-                </button>
+                <CopyArtifactButton text={JSON.stringify(selectedTemplate, null, 2)}
+                  label="Copy config" fallback="Use Download instead."
+                  className="w-full bg-transparent border border-[#1e2d3d] text-[#c7c4d7] py-2.5 rounded-xl flex items-center justify-center gap-2 text-xs disabled:opacity-50"
+                />
               </div>
             </div>
           </div>
