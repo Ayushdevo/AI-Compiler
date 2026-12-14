@@ -315,18 +315,6 @@ export default function App() {
   const [compileError, setCompileError] = useState<string | null>(null);
 
 
-  /*
-   * Used only by Sidebar to display pipeline state.
-   *
-   * 1 = running
-   * 4 = completed
-   */
-  const [
-    compileStep,
-    setCompileStep,
-  ] = useState(0);
-
-
   /* ==========================================================
      START COMPILATION
      ========================================================== */
@@ -357,8 +345,6 @@ export default function App() {
 
     setIsCompiling(true);
     setCompileError(null);
-
-    setCompileStep(1);
 
     /*
      * Clear the previous result.
@@ -470,7 +456,6 @@ export default function App() {
          COMPLETE
          ------------------------------------------------------ */
 
-      setCompileStep(4);
 
     } catch (error) {
 
@@ -493,7 +478,6 @@ export default function App() {
           : 'Compilation failed'
       );
 
-      setCompileStep(0);
 
     } finally {
 
@@ -675,15 +659,9 @@ export default function App() {
             isCompiling
           }
 
-          compileStep={
-            compileStep
-          }
+          compilationResult={compilationResult}
 
-          template={
-            template
-          }
-
-          hasCompilation={Boolean(compilationResult)}
+          compileError={compileError}
 
           onNavigate={navigate}
         />
