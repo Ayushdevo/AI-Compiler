@@ -807,6 +807,8 @@ API models must correspond to IR fields.
 Database columns must correspond to IR fields.
 API routes must correspond to IR endpoints.
 Permissions must reference declared IR roles and entities.
+Return permissions as an array with one {role, grants} entry for each declared IR role.
+Each grant names an IR entity and includes read, write, update and delete booleans.
 
 Do not return pipelineOutputJson. The server constructs it from the canonical
 intermediate representation; Gemini must not regenerate or reinterpret it.
@@ -888,94 +890,23 @@ Return only valid JSON.
               },
 
               permissions: {
-                type: Type.OBJECT,
-
-                properties: {
-                  admin: {
-                    type: Type.ARRAY,
-
-                    items: {
-                      type: Type.OBJECT,
-
-                      properties: {
-                        entity: {
-                          type: Type.STRING,
-                        },
-
-                        read: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        write: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        update: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        delete: {
-                          type: Type.BOOLEAN,
-                        },
-                      },
-                    },
-                  },
-
-                  member: {
-                    type: Type.ARRAY,
-
-                    items: {
-                      type: Type.OBJECT,
-
-                      properties: {
-                        entity: {
-                          type: Type.STRING,
-                        },
-
-                        read: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        write: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        update: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        delete: {
-                          type: Type.BOOLEAN,
-                        },
-                      },
-                    },
-                  },
-
-                  guest: {
-                    type: Type.ARRAY,
-
-                    items: {
-                      type: Type.OBJECT,
-
-                      properties: {
-                        entity: {
-                          type: Type.STRING,
-                        },
-
-                        read: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        write: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        update: {
-                          type: Type.BOOLEAN,
-                        },
-
-                        delete: {
-                          type: Type.BOOLEAN,
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  required: ['role', 'grants'],
+                  properties: {
+                    role: { type: Type.STRING },
+                    grants: {
+                      type: Type.ARRAY,
+                      items: {
+                        type: Type.OBJECT,
+                        required: ['entity', 'read', 'write', 'update', 'delete'],
+                        properties: {
+                          entity: { type: Type.STRING },
+                          read: { type: Type.BOOLEAN },
+                          write: { type: Type.BOOLEAN },
+                          update: { type: Type.BOOLEAN },
+                          delete: { type: Type.BOOLEAN },
                         },
                       },
                     },
