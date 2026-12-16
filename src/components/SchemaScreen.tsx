@@ -6,10 +6,6 @@ import {
   Rocket, 
   Download, 
   Settings, 
-  Lock, 
-  UserCheck, 
-  Code2, 
-  Plus,
   Terminal,
   Play,
   Activity,
@@ -17,16 +13,19 @@ import {
   FileCode2,
   AlertCircle
 } from 'lucide-react';
-import { TemplateData, PermissionRow } from '../types';
+import { TemplateData } from '../types';
 
 interface SchemaScreenProps {
   selectedTemplate: TemplateData;
   setTemplate: (t: TemplateData) => void;
+  initialSchemaTab?: 'ui' | 'api' | 'db' | 'auth';
 }
 
-export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaScreenProps) {
-  const [activeSchemaTab, setActiveSchemaTab] = useState<'ui' | 'api' | 'db' | 'auth'>('ui');
-  const [selectedRole, setSelectedRole] = useState<'admin' | 'member' | 'guest'>('admin');
+export default function SchemaScreen({ selectedTemplate, setTemplate, initialSchemaTab = 'ui' }: SchemaScreenProps) {
+  const [activeSchemaTab, setActiveSchemaTab] = useState<'ui' | 'api' | 'db' | 'auth'>(initialSchemaTab);
+  const [selectedRole, setSelectedRole] = useState('admin');
+  const roles = Object.keys(selectedTemplate.permissions);
+  const activeRole = roles.includes(selectedRole) ? selectedRole : (roles[0] ?? 'admin');
   const [repairToast, setRepairToast] = useState(false);
 
   const [sandboxLogs, setSandboxLogs] = useState<string[]>([
@@ -86,14 +85,14 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
 
   const handlePermissionToggle = (entityIndex: number, field: 'read' | 'write' | 'update' | 'delete') => {
     const updatedPermissions = { ...selectedTemplate.permissions };
-    const rows = [...updatedPermissions[selectedRole]];
+    const rows = [...(updatedPermissions[activeRole] ?? [])];
     
     rows[entityIndex] = {
       ...rows[entityIndex],
       [field]: !rows[entityIndex][field]
     };
     
-    updatedPermissions[selectedRole] = rows;
+    updatedPermissions[activeRole] = rows;
     setTemplate({
       ...selectedTemplate,
       permissions: updatedPermissions
@@ -212,40 +211,21 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
             /* Auth Tab Content View - Interactive Matrix Tracker */
             <div className="space-y-6 flex-1 animate-fade-in pb-4">
               {/* Role Selector bar */}
-              <section className="bg-[#030d19]/80 p-1.5 rounded-2xl border border-[#1c2b3c] flex gap-2 w-full select-none shadow">
-                <button 
-                  onClick={() => setSelectedRole('admin')}
-                  className={`flex-1 py-3 px-4 rounded-xl font-label-caps text-[10px] flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
-                    selectedRole === 'admin' 
-                      ? 'bg-[#6265f0] text-white font-extrabold shadow-[0_0_12px_rgba(98,101,240,0.3)]' 
-                      : 'hover:bg-[#122131]/60 text-[#c7c4d7]'
-                  }`}
-                >
-                  <Lock className="h-3.5 w-3.5" /> ADMIN ROLE
-                </button>
-                <button 
-                  onClick={() => setSelectedRole('member')}
-                  className={`flex-1 py-3 px-4 rounded-xl font-label-caps text-[10px] flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
-                    selectedRole === 'member' 
-                      ? 'bg-[#6265f0] text-white font-extrabold shadow-[0_0_12px_rgba(98,101,240,0.3)]' 
-                      : 'hover:bg-[#122131]/60 text-[#c7c4d7]'
-                  }`}
-                >
-                  <UserCheck className="h-3.5 w-3.5" /> MEMBER ROLE
-                </button>
-                <button 
-                  onClick={() => setSelectedRole('guest')}
-                  className={`flex-1 py-3 px-4 rounded-xl font-label-caps text-[10px] flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
-                    selectedRole === 'guest' 
-                      ? 'bg-[#6265f0] text-white font-extrabold shadow-[0_0_12px_rgba(98,101,240,0.3)]' 
-                      : 'hover:bg-[#122131]/60 text-[#c7c4d7]'
-                  }`}
-                >
-                  <Code2 className="h-3.5 w-3.5" /> GUEST ROLE
-                </button>
-                <button className="w-12 flex items-center justify-center rounded-xl border border-dashed border-slate-700 hover:border-[#8083ff]/40 hover:bg-[#122131]/20 transition-all cursor-pointer">
-                  <Plus className="h-4 w-4 text-slate-500 hover:text-white" />
-                </button>
+              <section className="bg-[#030d19]/80 p-1.5 rounded-2xl border border-[#1c2b3c] flex gap-2 w-full select-none shadow overflow-x-auto">
+                {roles.map(role => (
+                  <button
+                    key={role}
+                    type="button"
+                    onClick={() => setSelectedRole(role)}
+                    className={`flex-1 py-3 px-4 rounded-xl font-label-caps text-[10px] flex items-center justify-center gap-2.5 transition-all cursor-pointer whitespace-nowrap ${
+                      activeRole === role
+                        ? 'bg-[#6265f0] text-white font-extrabold shadow-[0_0_12px_rgba(98,101,240,0.3)]'
+                        : 'hover:bg-[#122131]/60 text-[#c7c4d7]'
+                    }`}
+                  >
+                    {role.toUpperCase()} ROLE
+                  </button>
+                ))}
               </section>
 
               {/* Permissions Checkbox Grid layout */}
@@ -256,7 +236,7 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
                     <p className="text-[11px] text-[#908fa0] mt-0.5">Edit the displayed policy grid; changes are not deployed.</p>
                   </div>
                   <span className="font-label-caps text-[9px] font-black bg-[#6265f0]/15 text-[#c0c1ff] px-3 py-1 rounded-full border border-[#8083ff]/25 uppercase tracking-wider">
-                    ROLE: {selectedRole}
+                    ROLE: {activeRole}
                   </span>
                 </div>
                 
@@ -272,7 +252,7 @@ export default function SchemaScreen({ selectedTemplate, setTemplate }: SchemaSc
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#152538]/50">
-                      {(selectedTemplate.permissions[selectedRole] || []).map((row, i) => (
+                      {(selectedTemplate.permissions[activeRole] || []).map((row, i) => (
                         <tr key={i} className="hover:bg-[#122131]/20 transition-colors">
                           <td className="py-4 pr-6 tracking-wide text-xs text-white">
                             <span className="font-mono bg-[#030d19] border border-[#1e2d3d] px-2.5 py-1 rounded-md text-[#c0c1ff] font-semibold">{row.entity}</span>

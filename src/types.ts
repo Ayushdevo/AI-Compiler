@@ -49,11 +49,7 @@ export interface TemplateData {
   authSchemaYaml: string;
   
   // Permissions Matrix (for the Auth tab)
-  permissions: {
-    admin: PermissionRow[];
-    member: PermissionRow[];
-    guest: PermissionRow[];
-  };
+  permissions: Record<string, PermissionRow[]>;
   
   // Dependencies
   dependencies: { name: string; version: string }[];
