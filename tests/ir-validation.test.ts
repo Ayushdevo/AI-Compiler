@@ -34,3 +34,31 @@ test('rejects malformed model fields at the IR boundary', () => {
 test('does not mistake an array for an IR object', () => {
   assert.equal(validateIntermediateRepresentation([]).valid, false);
 });
+
+test('rejects duplicate entity ids, conflicting field declarations and repeated API or role entries', () => {
+  const result = validateIntermediateRepresentation({
+    ...valid,
+    entities: [
+      { id: 'Order', type: 'entity', fields: ['id: string', 'id: number'] },
+      { id: ' Order ', type: 'entity', fields: ['total'] },
+    ],
+    endpoints: ['GET /orders', 'GET /orders '],
+    roles: ['reviewer', ' reviewer'],
+  });
+  assert.equal(result.valid, false);
+  assert.match(result.errors.join('\n'), /Duplicate entity id: Order/);
+  assert.match(result.errors.join('\n'), /Duplicate field id/);
+  assert.match(result.errors.join('\n'), /Duplicate endpoints entry/);
+  assert.match(result.errors.join('\n'), /Duplicate roles entry/);
+});
+
+test('permits fields shared by different entities and different methods on the same path', () => {
+  assert.equal(validateIntermediateRepresentation({
+    ...valid,
+    entities: [
+      { id: 'Order', type: 'entity', fields: ['id: string'] },
+      { id: 'User', type: 'entity', fields: ['id: string'] },
+    ],
+    endpoints: ['GET /orders', 'POST /orders'],
+  }).valid, true);
+});
