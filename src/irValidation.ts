@@ -31,19 +31,31 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
     errors.push('entities must be an array');
   } else {
     if (ir.entities.length === 0) warnings.push('No entities were generated');
+    const entityIds = new Set<string>();
     ir.entities.forEach((entity, index) => {
       if (!entity || typeof entity !== 'object' || Array.isArray(entity)) {
         errors.push(`Entity ${index} is invalid`);
         return;
       }
       if (!isText(entity.id)) errors.push(`Entity ${index} is missing a valid id`);
+      else {
+        const id = entity.id.trim();
+        if (entityIds.has(id)) errors.push(`Duplicate entity id: ${id}`);
+        entityIds.add(id);
+      }
       if (!isText(entity.type)) errors.push(`Entity ${index} is missing a valid type`);
       if (!Array.isArray(entity.fields)) {
         errors.push(`Entity ${entity.id || index} fields must be an array`);
       } else {
         if (entity.fields.length === 0) warnings.push(`Entity ${entity.id || index} has no fields`);
+        const fieldNames = new Set<string>();
         entity.fields.forEach((field, fieldIndex) => {
           if (!isText(field)) errors.push(`Entity ${entity.id || index} field ${fieldIndex} must be nonempty text`);
+          else {
+            const name = field.trim();
+            if (fieldNames.has(name)) errors.push(`Entity ${entity.id || index} has duplicate field: ${name}`);
+            fieldNames.add(name);
+          }
         });
       }
     });
@@ -54,11 +66,18 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
     if (!Array.isArray(entries)) {
       errors.push(`${key} must be an array`);
     } else {
+      const seen = new Set<string>();
       entries.forEach((entry, index) => {
         if (!isText(entry)) errors.push(`${key}[${index}] must be nonempty text`);
+        else {
+          const name = entry.trim();
+          if (seen.has(name)) errors.push(`Duplicate ${key} entry: ${name}`);
+          seen.add(name);
+        }
       });
     }
   }
   if (!isText(ir.securityLevel)) warnings.push('No security level was specified');
   return { valid: errors.length === 0, errors, warnings };
 }
+
