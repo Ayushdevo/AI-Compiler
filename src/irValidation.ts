@@ -32,7 +32,7 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
   } else {
     if (ir.entities.length === 0) warnings.push('No entities were generated');
     const entityIds = new Set<string>();
-    ir.entities.forEach((entity, index) => {
+    Array.from(ir.entities).forEach((entity, index) => {
       if (!entity || typeof entity !== 'object' || Array.isArray(entity)) {
         errors.push(`Entity ${index} is invalid`);
         return;
@@ -49,7 +49,7 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
       } else {
         if (entity.fields.length === 0) warnings.push(`Entity ${entity.id || index} has no fields`);
         const fieldNames = new Set<string>();
-        entity.fields.forEach((field, fieldIndex) => {
+        Array.from(entity.fields).forEach((field, fieldIndex) => {
           if (!isText(field)) errors.push(`Entity ${entity.id || index} field ${fieldIndex} must be nonempty text`);
           else {
             const name = field.trim();
@@ -67,7 +67,7 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
       errors.push(`${key} must be an array`);
     } else {
       const seen = new Set<string>();
-      entries.forEach((entry, index) => {
+      Array.from(entries).forEach((entry, index) => {
         if (!isText(entry)) errors.push(`${key}[${index}] must be nonempty text`);
         else {
           const name = entry.trim();
