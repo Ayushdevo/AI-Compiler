@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { copyArtifact, type CopyOutcome } from '../clipboard';
+import { copyFromNavigator, type CopyOutcome } from '../clipboard';
 
 interface CopyArtifactButtonProps {
   text: string;
@@ -20,7 +20,7 @@ export default function CopyArtifactButton({ text, label, fallback, className }:
   const copy = async () => {
     const attempt = ++request.current;
     setState('copying');
-    const result = await copyArtifact(text, navigator.clipboard);
+    const result = await copyFromNavigator(text, navigator);
     if (request.current === attempt) setState(result);
   };
 
