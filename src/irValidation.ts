@@ -37,6 +37,7 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
         errors.push(`Entity ${index} is invalid`);
         return;
       }
+      const label = isText(entity.id) ? entity.id : index;
       if (!isText(entity.id)) errors.push(`Entity ${index} is missing a valid id`);
       else {
         const id = entity.id.trim();
@@ -45,15 +46,15 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
       }
       if (!isText(entity.type)) errors.push(`Entity ${index} is missing a valid type`);
       if (!Array.isArray(entity.fields)) {
-        errors.push(`Entity ${entity.id || index} fields must be an array`);
+        errors.push(`Entity ${label} fields must be an array`);
       } else {
-        if (entity.fields.length === 0) warnings.push(`Entity ${entity.id || index} has no fields`);
+        if (entity.fields.length === 0) warnings.push(`Entity ${label} has no fields`);
         const fieldNames = new Set<string>();
         Array.from(entity.fields).forEach((field, fieldIndex) => {
-          if (!isText(field)) errors.push(`Entity ${entity.id || index} field ${fieldIndex} must be nonempty text`);
+          if (!isText(field)) errors.push(`Entity ${label} field ${fieldIndex} must be nonempty text`);
           else {
             const name = field.trim();
-            if (fieldNames.has(name)) errors.push(`Entity ${entity.id || index} has duplicate field: ${name}`);
+            if (fieldNames.has(name)) errors.push(`Entity ${label} has duplicate field: ${name}`);
             fieldNames.add(name);
           }
         });
