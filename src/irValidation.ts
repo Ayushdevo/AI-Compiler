@@ -53,7 +53,12 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
         Array.from(entity.fields).forEach((field, fieldIndex) => {
           if (!isText(field)) errors.push(`Entity ${label} field ${fieldIndex} must be nonempty text`);
           else {
-            const name = field.trim();
+            // IR fields may include a type annotation ("id: integer").
+            const name = field.trim().split(/[:\s]/, 1)[0];
+            if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+              errors.push(`Entity ${label} field ${fieldIndex} has an invalid identifier`);
+              return;
+            }
             if (fieldNames.has(name)) errors.push(`Entity ${label} has duplicate field: ${name}`);
             fieldNames.add(name);
           }
