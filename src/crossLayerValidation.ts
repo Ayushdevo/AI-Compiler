@@ -119,8 +119,19 @@ export function validateCrossLayerOutput(
       }
     }
 
+    const permissionRoles = new Set<string>();
+    if (Array.isArray(artifacts.permissions)) {
+      for (const entry of artifacts.permissions) {
+        if (entry && typeof entry === 'object' && typeof entry.role === 'string'
+            && Array.isArray(entry.grants)) permissionRoles.add(entry.role.trim());
+      }
+    } else if (artifacts.permissions && typeof artifacts.permissions === 'object') {
+      for (const [role, grants] of Object.entries(artifacts.permissions)) {
+        if (Array.isArray(grants)) permissionRoles.add(role.trim());
+      }
+    }
     for (const role of ir.roles) {
-      if (!containsIdentifier(artifactText, role)) {
+      if (!permissionRoles.has(role.trim())) {
         errors.push(`Permission configuration missing declared role ${role}`);
       }
     }
