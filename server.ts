@@ -4,7 +4,8 @@ import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, Type } from '@google/genai';
 import dotenv from 'dotenv';
-import { validateIntermediateRepresentation, type ApplicationIR, type ValidationResult } from './src/irValidation';
+import { validateIntermediateRepresentation, type ApplicationIR } from './src/irValidation';
+import { validateCrossLayerOutput } from './src/crossLayerValidation';
 
 dotenv.config();
 
@@ -151,14 +152,6 @@ interface CompilationMetrics {
   llmCalls: number;
 }
 
-interface GeneratedArtifacts {
-  uiCode: string;
-  apiCode: string;
-  dbCode: string;
-  authYaml: string;
-  permissions: unknown;
-}
-
 /**
  * Utility
  */
@@ -172,169 +165,6 @@ function formatDuration(ms: number): string {
 
 function createRunId(): string {
   return `CMP-${randomUUID()}`;
-}
-
-/**
- * Cross-layer validation.
- *
- * This does not claim to compile FastAPI/PostgreSQL/TypeScript.
- * It checks that the compiler produced all expected artifacts
- * and that the central IR is structurally valid.
- */
-function validateCrossLayerOutput(
-  pipelineIR: unknown,
-  artifacts: GeneratedArtifacts
-): ValidationResult {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-
-  const irValidation = validateIntermediateRepresentation(
-    pipelineIR
-  );
-
-  errors.push(...irValidation.errors);
-  warnings.push(...irValidation.warnings);
-
-  if (!artifacts.uiCode?.trim()) {
-    errors.push('UI artifact is empty');
-  }
-
-  if (!artifacts.apiCode?.trim()) {
-    errors.push('API artifact is empty');
-  }
-
-  if (!artifacts.dbCode?.trim()) {
-    errors.push('Database artifact is empty');
-  }
-
-  if (!artifacts.authYaml?.trim()) {
-    errors.push('Auth policy artifact is empty');
-  }
-
-  /**
-   * Basic artifact sanity checks.
-   */
-  if (
-    artifacts.apiCode &&
-    !artifacts.apiCode.includes('FastAPI')
-  ) {
-    warnings.push('API artifact does not appear to contain FastAPI');
-  }
-
-  if (
-    artifacts.dbCode &&
-    !/CREATE\s+TABLE/i.test(artifacts.dbCode)
-  ) {
-    warnings.push('Database artifact contains no CREATE TABLE statement');
-  }
-
-  if (
-    artifacts.uiCode &&
-    !/(React|export\s+default|function)/i.test(artifacts.uiCode)
-  ) {
-    warnings.push(
-      'UI artifact does not appear to contain a React component'
-    );
-  }
-
-  if (irValidation.valid) {
-    const ir = pipelineIR as Required<ApplicationIR>;
-    const artifactText = [
-      artifacts.uiCode,
-      artifacts.apiCode,
-      artifacts.dbCode,
-      artifacts.authYaml,
-      JSON.stringify(artifacts.permissions ?? {}),
-    ].join('\n').toLowerCase();
-
-    for (const entity of ir.entities) {
-      const entityNames = [entity.id, entity.type].filter(Boolean);
-      if (entityNames.length === 0) continue;
-
-      const dbTableNames = artifacts.dbCode.matchAll(
-        /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?["`]?([a-zA-Z0-9_]+)/gi
-      );
-      const hasDatabaseTable = Array.from(dbTableNames).some((match) =>
-        entityNames.some((entityName) => containsIdentifier(match[1], entityName))
-      );
-      if (!hasDatabaseTable) {
-        errors.push(`Database table missing for entity ${entity.id}`);
-      }
-
-      const apiModelNames = artifacts.apiCode.matchAll(
-        /class\s+([a-zA-Z0-9_]+)\s*(?:\(|:)/gi
-      );
-      const hasApiModel = Array.from(apiModelNames).some((match) =>
-        entityNames.some((entityName) => containsIdentifier(match[1], entityName))
-      );
-      if (!hasApiModel) {
-        errors.push(`API model missing for entity ${entity.id}`);
-      }
-
-      for (const field of entity.fields || []) {
-        const fieldName = sourceIdentifier(field);
-        if (fieldName && !containsIdentifier(artifactText, fieldName)) {
-          errors.push(`Field ${fieldName} from entity ${entity.id} is absent from emitted artifacts`);
-        }
-      }
-    }
-
-    for (const endpoint of ir.endpoints) {
-      const pathMatch = String(endpoint).match(/\/(?:[\w{}-]+\/)*[\w{}-]+/);
-      if (pathMatch && !artifacts.apiCode.toLowerCase().includes(pathMatch[0].toLowerCase())) {
-        errors.push(`API route missing for endpoint ${endpoint}`);
-      }
-    }
-
-    for (const role of ir.roles) {
-      if (!containsIdentifier(artifactText, role)) {
-        errors.push(`Permission configuration missing declared role ${role}`);
-      }
-    }
-  }
-
-  return {
-    valid: errors.length === 0,
-    errors,
-    warnings,
-  };
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function sourceIdentifier(value: unknown): string {
-  return String(value ?? '')
-    .split(/[:\s]/, 1)[0]
-    .replace(/[^a-zA-Z0-9_]/g, '');
-}
-
-function identifierVariants(value: unknown): string[] {
-  const identifier = sourceIdentifier(value);
-  if (!identifier) return [];
-
-  const snake = identifier
-    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-    .toLowerCase();
-  const canonical = snake
-    .replace(/^(entity|role|model|table)_/, '')
-    .replace(/_0x[0-9a-f]+$/i, '');
-  const candidates = [snake, canonical];
-
-  return Array.from(new Set(candidates.flatMap((candidate) => {
-    const compact = candidate.replace(/_/g, '');
-    const singular = candidate.endsWith('s') ? candidate.slice(0, -1) : candidate;
-    const plural = singular.endsWith('s') ? singular : `${singular}s`;
-    return [identifier.toLowerCase(), candidate, compact, singular, plural];
-  }))).filter(Boolean);
-}
-
-function containsIdentifier(source: string, value: unknown): boolean {
-  const lowerSource = source.toLowerCase();
-  return identifierVariants(value).some((variant) =>
-    new RegExp(`\\b${escapeRegExp(variant)}\\b`, 'i').test(lowerSource)
-  );
 }
 
 /**
