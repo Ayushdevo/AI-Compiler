@@ -1,4 +1,4 @@
-import { validateIntermediateRepresentation, type ApplicationIR, type ValidationResult } from './irValidation.ts';
+import { parseEndpoint, validateIntermediateRepresentation, type ApplicationIR, type ValidationResult } from './irValidation.ts';
 
 export interface GeneratedArtifacts {
   uiCode: string;
@@ -184,9 +184,9 @@ function containsIdentifier(source: string, value: unknown): boolean {
 // A static literal-decorator check, not a FastAPI parser. Match entire paths
 // and the declared HTTP verb rather than a prefix in another route.
 function hasLiteralRoute(source: string, endpoint: string): boolean {
-  const declared = endpoint.trim().match(/^(?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\s+)?(\/[^\s]*)$/i);
+  const declared = parseEndpoint(endpoint);
   if (!declared) return false;
-  const [, method, path] = declared;
+  const { method, path } = declared;
   const decorators = source.matchAll(/^[ \t]*@(?:[A-Za-z_]\w*\.)+(get|post|put|patch|delete|head|options|trace)\s*\(\s*(['"])(\/[^'"\r\n]*)\2/gim);
   return Array.from(decorators).some(match => match[3] === path && (!method || match[1].toUpperCase() === method.toUpperCase()));
 }

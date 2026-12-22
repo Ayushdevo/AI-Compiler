@@ -16,6 +16,12 @@ export interface ApplicationIR {
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
+export function parseEndpoint(value: string): { method?: string; path: string } | null {
+  const match = value.trim().match(/^(?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\s+)?(\/[^\s?#]*)$/i);
+  if (!match) return null;
+  return { method: match[1]?.toUpperCase(), path: match[2] };
+}
+
 export function validateIntermediateRepresentation(value: unknown): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -76,7 +82,15 @@ export function validateIntermediateRepresentation(value: unknown): ValidationRe
       Array.from(entries).forEach((entry, index) => {
         if (!isText(entry)) errors.push(`${key}[${index}] must be nonempty text`);
         else {
-          const name = entry.trim();
+          let name = entry.trim();
+          if (key === 'endpoints') {
+            const endpoint = parseEndpoint(name);
+            if (!endpoint) {
+              errors.push(`endpoints[${index}] must be a literal path or HTTP method and path`);
+              return;
+            }
+            name = endpoint.method ? `${endpoint.method} ${endpoint.path}` : endpoint.path;
+          }
           if (seen.has(name)) errors.push(`Duplicate ${key} entry: ${name}`);
           seen.add(name);
         }
