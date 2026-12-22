@@ -150,6 +150,7 @@ function escapeRegExp(value: string): string {
 
 function sourceIdentifier(value: unknown): string {
   return String(value ?? '')
+    .trim()
     .split(/[:\s]/, 1)[0]
     .replace(/[^a-zA-Z0-9_]/g, '');
 }
