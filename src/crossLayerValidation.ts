@@ -29,21 +29,22 @@ export function validateCrossLayerOutput(
   errors.push(...irValidation.errors);
   warnings.push(...irValidation.warnings);
 
-  if (!artifacts.uiCode?.trim()) {
-    errors.push('UI artifact is empty');
+  if (!artifacts || typeof artifacts !== 'object' || Array.isArray(artifacts)) {
+    errors.push('Generated artifacts must be an object');
+    return { valid: false, errors, warnings };
   }
 
-  if (!artifacts.apiCode?.trim()) {
-    errors.push('API artifact is empty');
+  for (const [key, label] of [
+    ['uiCode', 'UI'], ['apiCode', 'API'], ['dbCode', 'Database'], ['authYaml', 'Auth policy'],
+  ] as const) {
+    if (typeof artifacts[key] !== 'string') {
+      errors.push(`${label} artifact must be text`);
+    } else if (!artifacts[key].trim()) {
+      errors.push(`${label} artifact is empty`);
+    }
   }
-
-  if (!artifacts.dbCode?.trim()) {
-    errors.push('Database artifact is empty');
-  }
-
-  if (!artifacts.authYaml?.trim()) {
-    errors.push('Auth policy artifact is empty');
-  }
+  // Do not run text-only static checks on malformed generated values.
+  if (errors.length > irValidation.errors.length) return { valid: false, errors, warnings };
 
   /**
    * Basic artifact sanity checks.
