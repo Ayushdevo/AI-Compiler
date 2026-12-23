@@ -83,7 +83,8 @@ export function validateCrossLayerOutput(
     ].join('\n').toLowerCase();
 
     for (const entity of ir.entities) {
-      const entityNames = [entity.id, entity.type].filter(Boolean);
+      // A structural type label such as "entity" is not an entity name.
+      const entityNames = [entity.id, ...(!entity.type || /^(entity|model|table|object|record)$/i.test(entity.type.trim()) ? [] : [entity.type])].filter(Boolean);
       if (entityNames.length === 0) continue;
 
       const dbTableNames = artifacts.dbCode.matchAll(
