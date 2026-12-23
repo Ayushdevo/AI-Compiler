@@ -17,7 +17,7 @@ export interface ApplicationIR {
 const isText = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
 export function parseEndpoint(value: string): { method?: string; path: string } | null {
-  const match = value.trim().match(/^(?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\s+)?(\/[^\s?#]*)$/i);
+  const match = value.trim().match(/^(?:(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)\s+)?(\/[^\s?#\u0000-\u001f\u007f-\u009f]*)$/i);
   if (!match) return null;
   return { method: match[1]?.toUpperCase(), path: match[2] };
 }
