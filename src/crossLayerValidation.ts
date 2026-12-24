@@ -122,15 +122,45 @@ export function validateCrossLayerOutput(
     }
 
     const permissionRoles = new Set<string>();
+    const declaredRoles = new Set(ir.roles.map(role => role.trim()));
+    const declaredEntities = new Set(ir.entities.map(entity => entity.id!.trim()));
+    const inspectGrants = (roleValue: unknown, grants: unknown) => {
+      if (typeof roleValue !== 'string' || !roleValue.trim() || !Array.isArray(grants)) {
+        errors.push('Invalid permission role or grants array');
+        return;
+      }
+      const role = roleValue.trim();
+      if (permissionRoles.has(role)) errors.push(`Duplicate permission role ${role}`);
+      permissionRoles.add(role);
+      if (!declaredRoles.has(role)) errors.push(`Permission configuration references undeclared role ${role}`);
+      const granted = new Set<string>();
+      for (const row of grants) {
+        if (!row || typeof row !== 'object' || Array.isArray(row) ||
+            typeof row.entity !== 'string' || !row.entity.trim()) {
+          errors.push(`Invalid grant row for role ${role}`);
+          continue;
+        }
+        const entity = row.entity.trim();
+        if (!declaredEntities.has(entity)) errors.push(`Grant for role ${role} references undeclared entity ${entity}`);
+        if (granted.has(entity)) errors.push(`Duplicate grant for role ${role}, entity ${entity}`);
+        granted.add(entity);
+        if (['read', 'write', 'update', 'delete'].some(permission => typeof row[permission] !== 'boolean')) {
+          errors.push(`Grant for role ${role}, entity ${entity} must declare boolean CRUD permissions`);
+        }
+      }
+    };
     if (Array.isArray(artifacts.permissions)) {
       for (const entry of artifacts.permissions) {
-        if (entry && typeof entry === 'object' && typeof entry.role === 'string'
-            && Array.isArray(entry.grants)) permissionRoles.add(entry.role.trim());
+        if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+          errors.push('Invalid permission role entry');
+          continue;
+        }
+        inspectGrants(entry.role, entry.grants);
       }
     } else if (artifacts.permissions && typeof artifacts.permissions === 'object') {
-      for (const [role, grants] of Object.entries(artifacts.permissions)) {
-        if (Array.isArray(grants)) permissionRoles.add(role.trim());
-      }
+      for (const [role, grants] of Object.entries(artifacts.permissions)) inspectGrants(role, grants);
+    } else if (artifacts.permissions != null) {
+      errors.push('Permission configuration must be an array or object');
     }
     for (const role of ir.roles) {
       if (!permissionRoles.has(role.trim())) {
