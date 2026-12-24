@@ -220,6 +220,6 @@ function hasLiteralRoute(source: string, endpoint: string): boolean {
   const declared = parseEndpoint(endpoint);
   if (!declared) return false;
   const { method, path } = declared;
-  const decorators = source.matchAll(/^[ \t]*@(?:[A-Za-z_]\w*\.)+(get|post|put|patch|delete|head|options|trace)\s*\(\s*(['"])(\/[^'"\r\n]*)\2/gim);
+  const decorators = source.matchAll(/^[ \t]*@(?:[A-Za-z_]\w*\.)+(get|post|put|patch|delete|head|options|trace)\s*\(\s*(['"])(\/[^'"\r\n]*)\2\s*(?=[,)])/gim);
   return Array.from(decorators).some(match => match[3] === path && (!method || match[1].toUpperCase() === method.toUpperCase()));
 }
